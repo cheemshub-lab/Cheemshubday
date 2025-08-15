@@ -1,0 +1,312 @@
+local KEY = "cheemshubday"
+local KEY_FILE = "cheemshub_key.txt"
+local EXPIRY = 172800
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+
+local function write_safe(path, content)
+    if writefile then pcall(writefile, path, content) end
+end
+local function read_safe(path)
+    if isfile and isfile(path) then
+        local ok,r = pcall(readfile, path)
+        if ok then return r end
+    end
+    return nil
+end
+
+local function saveKeyResp(respKey)
+    local data = { key = respKey, time = os.time() }
+    write_safe(KEY_FILE, HttpService:JSONEncode(data))
+end
+
+local function loadKeyValid()
+    local f = read_safe(KEY_FILE)
+    if not f then return false end
+    local ok,data = pcall(function() return HttpService:JSONDecode(f) end)
+    if not ok or type(data) ~= "table" then return false end
+    if data.key and data.key == KEY and data.time and (os.time() - data.time) <= EXPIRY then
+        return true
+    end
+    return false
+end
+
+local function RunCokka()
+    pcall(function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/UserDevEthical/Loadstring/main/CokkaHub.lua"))()
+    end)
+end
+
+local function RunMaster()
+    pcall(function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/obfmoonsec/Masterhub/refs/heads/main/obf"))()
+    end)
+end
+
+local loadingGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+loadingGui.IgnoreGuiInset = true
+local loadingFrame = Instance.new("Frame", loadingGui)
+loadingFrame.Size = UDim2.new(1,0,1,0)
+loadingFrame.BackgroundTransparency = 1
+local loadingText = Instance.new("TextLabel", loadingFrame)
+loadingText.Size = UDim2.new(1,0,0,80)
+loadingText.AnchorPoint = Vector2.new(0.5,0.5)
+loadingText.Position = UDim2.new(0.5,0,0.45,0)
+loadingText.BackgroundTransparency = 1
+loadingText.Text = "cheemshub by script rô bờ lốc"
+loadingText.TextScaled = true
+loadingText.Font = Enum.Font.FredokaOne
+loadingText.TextColor3 = Color3.fromRGB(255,255,255)
+local progressBG = Instance.new("Frame", loadingFrame)
+progressBG.Size = UDim2.new(0,360,0,18)
+progressBG.AnchorPoint = Vector2.new(0.5,0.5)
+progressBG.Position = UDim2.new(0.5,0,0.6,0)
+progressBG.BackgroundColor3 = Color3.fromRGB(60,60,60)
+progressBG.BorderSizePixel = 0
+local progress = Instance.new("Frame", progressBG)
+progress.Size = UDim2.new(0,0,1,0)
+progress.BackgroundColor3 = Color3.fromRGB(0,200,0)
+progress.BorderSizePixel = 0
+local percent = Instance.new("TextLabel", loadingFrame)
+percent.Size = UDim2.new(0,100,0,26)
+percent.AnchorPoint = Vector2.new(0.5,0)
+percent.Position = UDim2.new(0.5,0,0.65,0)
+percent.BackgroundTransparency = 1
+percent.Text = "0%"
+percent.TextScaled = true
+percent.TextColor3 = Color3.fromRGB(255,255,255)
+for i=0,100 do
+    progress.Size = UDim2.new(i/100,0,1,0)
+    percent.Text = tostring(i).."%"
+    wait(5/100)
+end
+loadingGui:Destroy()
+
+local function showMenu()
+    local menuGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+    menuGui.ResetOnSpawn = false
+    local menuFrame = Instance.new("Frame", menuGui)
+    menuFrame.Size = UDim2.new(0,350,0,240)
+    menuFrame.Position = UDim2.new(0.5,-175,0.5,-120)
+    menuFrame.BackgroundColor3 = Color3.fromRGB(120,0,150)
+    menuFrame.BackgroundTransparency = 0.25
+    menuFrame.BorderSizePixel = 0
+    local menuTitle = Instance.new("TextLabel", menuFrame)
+    menuTitle.Size = UDim2.new(1,0,0,40)
+    menuTitle.BackgroundTransparency = 1
+    menuTitle.Text = "CheemsHub - Blox Fruits"
+    menuTitle.TextScaled = true
+    menuTitle.TextColor3 = Color3.fromRGB(255,255,255)
+    menuTitle.Font = Enum.Font.SourceSansBold
+
+    local tabFrame = Instance.new("Frame", menuFrame)
+    tabFrame.Size = UDim2.new(1,-20,0,36)
+    tabFrame.Position = UDim2.new(0,10,0,46)
+    tabFrame.BackgroundTransparency = 1
+    local btnAuto = Instance.new("TextButton", tabFrame)
+    btnAuto.Size = UDim2.new(0.5,-5,1,0)
+    btnAuto.Position = UDim2.new(0,0,0,0)
+    btnAuto.Text = "Auto Farm"
+    btnAuto.TextScaled = true
+    btnAuto.BackgroundTransparency = 0.1
+    btnAuto.BackgroundColor3 = Color3.fromRGB(160,0,200)
+    btnAuto.TextColor3 = Color3.fromRGB(255,255,255)
+    local btnSet = Instance.new("TextButton", tabFrame)
+    btnSet.Size = UDim2.new(0.5,-5,1,0)
+    btnSet.Position = UDim2.new(0.5,5,0,0)
+    btnSet.Text = "Setting"
+    btnSet.TextScaled = true
+    btnSet.BackgroundTransparency = 0.1
+    btnSet.BackgroundColor3 = Color3.fromRGB(140,0,180)
+    btnSet.TextColor3 = Color3.fromRGB(255,255,255)
+
+    local content = Instance.new("Frame", menuFrame)
+    content.Size = UDim2.new(1,-20,0,120)
+    content.Position = UDim2.new(0,10,0,92)
+    content.BackgroundTransparency = 1
+
+    local autoFrame = Instance.new("Frame", content)
+    autoFrame.Size = UDim2.new(1,0,1,0)
+    autoFrame.BackgroundTransparency = 1
+    local toggleAF = Instance.new("TextButton", autoFrame)
+    toggleAF.Size = UDim2.new(1,0,0,48)
+    toggleAF.Position = UDim2.new(0,0,0,0)
+    toggleAF.Text = "Auto Farm: OFF"
+    toggleAF.TextScaled = true
+    toggleAF.BackgroundColor3 = Color3.fromRGB(110,0,160)
+    toggleAF.TextColor3 = Color3.fromRGB(255,255,255)
+    local noclipBtn = Instance.new("TextButton", autoFrame)
+    noclipBtn.Size = UDim2.new(1,0,0,40)
+    noclipBtn.Position = UDim2.new(0,0,0,56)
+    noclipBtn.Text = "Noclip: OFF"
+    noclipBtn.TextScaled = true
+    noclipBtn.BackgroundColor3 = Color3.fromRGB(90,0,140)
+    noclipBtn.TextColor3 = Color3.fromRGB(255,255,255)
+    local espBtn = Instance.new("TextButton", autoFrame)
+    espBtn.Size = UDim2.new(1,0,0,40)
+    espBtn.Position = UDim2.new(0,0,0,102)
+    espBtn.Text = "ESP: OFF"
+    espBtn.TextScaled = true
+    espBtn.BackgroundColor3 = Color3.fromRGB(90,0,140)
+    espBtn.TextColor3 = Color3.fromRGB(255,255,255)
+
+    local setFrame = Instance.new("Frame", content)
+    setFrame.Size = UDim2.new(1,0,1,0)
+    setFrame.BackgroundTransparency = 1
+    setFrame.Visible = false
+    local labelWeapon = Instance.new("TextLabel", setFrame)
+    labelWeapon.Size = UDim2.new(1,0,0,28)
+    labelWeapon.Position = UDim2.new(0,0,0,0)
+    labelWeapon.BackgroundTransparency = 1
+    labelWeapon.Text = "Auto select weapon: ON"
+    labelWeapon.TextScaled = true
+    labelWeapon.TextColor3 = Color3.fromRGB(255,255,255)
+
+    local function switchTab(a,b)
+        btnAuto.BackgroundColor3 = Color3.fromRGB(140,0,180)
+        btnSet.BackgroundColor3 = Color3.fromRGB(140,0,180)
+        a.BackgroundColor3 = Color3.fromRGB(200,0,230)
+        autoFrame.Visible = (a == btnAuto)
+        setFrame.Visible = (a == btnSet)
+    end
+    switchTab(btnAuto, btnSet)
+    btnAuto.MouseButton1Click:Connect(function() switchTab(btnAuto, btnSet) end)
+    btnSet.MouseButton1Click:Connect(function() switchTab(btnSet, btnAuto) end)
+
+    local AFEnabled,NoclipEnabled,ESPEnabled = false,false,false
+    local espTable = {}
+
+    local function noclipLoop()
+        while NoclipEnabled do
+            local char = player.Character
+            if char then
+                for _,part in pairs(char:GetDescendants()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+            end
+            wait(0.5)
+        end
+    end
+
+    local function enableESP()
+        for _,pl in pairs(Players:GetPlayers()) do
+            if pl~=player and pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") then
+                if not espTable[pl.Name] then
+                    local b = Instance.new("BillboardGui")
+                    b.Name="CheemsESP";b.Size=UDim2.new(0,100,0,40)
+                    b.Adornee=pl.Character.HumanoidRootPart;b.AlwaysOnTop=true
+                    local t = Instance.new("TextLabel",b)
+                    t.Size=UDim2.new(1,0,1,0);t.BackgroundTransparency=1
+                    t.Text=pl.Name;t.TextColor3=Color3.fromRGB(255,0,255);t.TextScaled=true
+                    b.Parent=pl.Character;espTable[pl.Name]=b
+                end
+            end
+        end
+    end
+    local function disableESP()
+        for k,v in pairs(espTable) do if v and v.Parent then pcall(function() v:Destroy() end) end espTable[k]=nil end
+    end
+
+    local function findNearestMob()
+        local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if not root then return nil end
+        local nearest,ndist=nil,math.huge
+        for _,npc in pairs(Workspace:GetDescendants()) do
+            if npc:IsA("Model") and npc:FindFirstChild("Humanoid") and npc:FindFirstChild("HumanoidRootPart") then
+                local hum=npc.HumanoidRootPart.Parent:FindFirstChild("Humanoid")
+                if hum and hum.Health>0 then
+                    local d=(npc.HumanoidRootPart.Position-root.Position).Magnitude
+                    if d<ndist then ndist=d;nearest=npc end
+                end
+            end
+        end
+        return nearest
+    end
+
+    local function fastAttack()
+        pcall(function()
+            local char=player.Character
+            if not char then return end
+            local tool=char:FindFirstChildOfClass("Tool") or player.Backpack:FindFirstChildOfClass("Tool")
+            if tool and tool:FindFirstChild("Handle") then
+                for i=1,3 do tool:Activate();wait(0.08);tool:Deactivate() end
+            end
+        end)
+    end
+
+    spawn(function()
+        while true do
+            if AFEnabled then
+                local mob=findNearestMob()
+                if mob and mob:FindFirstChild("HumanoidRootPart") then
+                    local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+                    if root then pcall(function() root.CFrame=mob.HumanoidRootPart.CFrame*CFrame.new(0,5,0) end) end
+                    wait(0.2)
+                    fastAttack()
+                else wait(0.8) end
+            else wait(0.5) end
+        end
+    end)
+
+    toggleAF.MouseButton1Click:Connect(function()
+        AFEnabled=not AFEnabled
+        toggleAF.Text="Auto Farm: "..(AFEnabled and "ON" or "OFF")
+    end)
+    noclipBtn.MouseButton1Click:Connect(function()
+        NoclipEnabled=not NoclipEnabled
+        noclipBtn.Text="Noclip: "..(NoclipEnabled and "ON" or "OFF")
+        if NoclipEnabled then spawn(noclipLoop) end
+    end)
+    espBtn.MouseButton1Click:Connect(function()
+        ESPEnabled=not ESPEnabled
+        espBtn.Text="ESP: "..(ESPEnabled and "ON" or "OFF")
+        if ESPEnabled then enableESP() else disableESP() end
+    end)
+
+    local btnCokka=Instance.new("TextButton",menuFrame)
+    btnCokka.Size=UDim2.new(0,160,0,36);btnCokka.Position=UDim2.new(0.03,0,0.86,0)
+    btnCokka.Text="Run CokkaHub";btnCokka.TextScaled=true;btnCokka.BackgroundColor3=Color3.fromRGB(160,0,200);btnCokka.TextColor3=Color3.fromRGB(255,255,255)
+    btnCokka.MouseButton1Click:Connect(function() menuGui:Destroy(); RunCokka() end)
+
+    local btnMaster=Instance.new("TextButton",menuFrame)
+    btnMaster.Size=UDim2.new(0,160,0,36);btnMaster.Position=UDim2.new(0.53,0,0.86,0)
+    btnMaster.Text="Run MasterHub";btnMaster.TextScaled=true;btnMaster.BackgroundColor3=Color3.fromRGB(160,0,200);btnMaster.TextColor3=Color3.fromRGB(255,255,255)
+    btnMaster.MouseButton1Click:Connect(function() menuGui:Destroy(); RunMaster() end)
+end
+
+local function showKeyUI()
+    local keyGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+    keyGui.ResetOnSpawn = false
+    local frame = Instance.new("Frame", keyGui)
+    frame.Size=UDim2.new(0,340,0,220);frame.Position=UDim2.new(0.5,-170,0.5,-110);frame.BackgroundColor3=Color3.fromRGB(200,200,200);frame.BackgroundTransparency=0.1;frame.BorderSizePixel=0
+    local title=Instance.new("TextLabel",frame)
+    title.Size=UDim2.new(1,0,0,44);title.Position=UDim2.new(0,0,0,0);title.BackgroundTransparency=1
+    title.Text="CheemsHub - Get Key";title.TextScaled=true;title.TextColor3=Color3.fromRGB(0,0,0)
+    local keyBox=Instance.new("TextBox",frame)
+    keyBox.Size=UDim2.new(1,-20,0,42);keyBox.Position=UDim2.new(0,10,0,56)
+    keyBox.PlaceholderText="Nhập key...";keyBox.Text="";keyBox.BackgroundColor3=Color3.fromRGB(230,230,230)
+    local unlockBtn=Instance.new("TextButton",frame)
+    unlockBtn.Size=UDim2.new(0.96,0,0,40);unlockBtn.Position=UDim2.new(0.02,0,0,110)
+    unlockBtn.Text="Mở khóa";unlockBtn.TextScaled=true;unlockBtn.BackgroundColor3=Color3.fromRGB(80,80,80);unlockBtn.TextColor3=Color3.fromRGB(255,255,255)
+    local status=Instance.new("TextLabel",frame)
+    status.Size=UDim2.new(1,-20,0,40);status.Position=UDim2.new(0,10,0,160);status.BackgroundTransparency=1;status.TextScaled=true;status.Text=""
+
+    unlockBtn.MouseButton1Click:Connect(function()
+        local entered = tostring(keyBox.Text or "")
+        if entered==KEY then
+            status.Text="✅ Thành công!"
+            saveKeyResp(entered)
+            wait(0.6)
+            keyGui:Destroy()
+            showMenu()
+        else
+            status.Text="❌ Sai key"
+        end
+    end)
+end
+
+if loadKeyValid() then showMenu() else showKeyUI() end
